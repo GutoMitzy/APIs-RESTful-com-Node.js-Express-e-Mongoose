@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
 const generateToken = (user, expiresIn) => {
-    const payload = { userId: user._id, email: user.email };
+    const payload = { id: user._id, email: user.email };
     const signature = process.env.JWT_SIGNATURE;
     return jwt.sign(payload, signature, { expiresIn: expiresIn });
 }
@@ -63,7 +63,7 @@ async function refresh(req, res) {
         return res.status(401).json({ error: "Acesso negado. Refresh Token não fornecido!"});
     }
 
-    jwt,jwt.verify(refreshToken, process.env.JWT_SIGNATURE, (err, user) => {
+    jwt.verify(refreshToken, process.env.JWT_SIGNATURE, (err, user) => {
         if(err) {
             return res.status(403).json({ error: "Refresh Token inválido!"});
         }
