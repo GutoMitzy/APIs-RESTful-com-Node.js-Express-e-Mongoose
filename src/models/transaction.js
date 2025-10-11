@@ -10,4 +10,4 @@ const transactionSchema = new mongoose.Schema({
     date: Date,
 });
 
-module.exports = mongoose.model('Account', transactionSchema);
+module.exports = mongoose.model('Transaction', transactionSchema);

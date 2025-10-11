@@ -1,17 +1,18 @@
-const User = require('../models/users');
+const {User} = require('../models');
+const userService = require('../services/userService');
+const logger = require('../config/logger');
+const pick = require('../utils/pick');
 
 async function createUser(req, res) {
-    const {name, email} = req.body;
-
-    const user = new User({name, email});
-    await user.save()
-        .then(() => console.log('Usuário salvo com sucesso'))
-        res.status(201).json(user);
+    const user = userService.createUser(req.body);
+    res.status(201).json(user);
 }
 
-async function allUsers(req, res) {
-    const users = await User.find().populate('accounts');
-    res.json(users);
+async function getUsers(req, res) {
+    const filter = pick(req.query, ['name']);
+    const options = pick(req.query, ['sortBy', 'filter', 'page'])
+    const result = await userService.queryUsers(filter, options);
+    res.json(result);
 }
 
 async function getById(req, res) {
@@ -45,4 +46,4 @@ async function deleteUser(req, res) {
         res.status(400).json({erro: "ID inválido!"});
     }
 }
-module.exports = {createUser, allUsers, getById, updateUser, deleteUser,};
+module.exports = {createUser, getUsers, getById, updateUser, deleteUser};
