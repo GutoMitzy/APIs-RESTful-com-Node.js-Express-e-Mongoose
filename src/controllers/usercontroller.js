@@ -38,12 +38,7 @@ async function updateUser(req, res) {
 }
 
 async function deleteUser(req, res) {
-    try {
-        await User.findByIdAndDelete(req.params.id);
-        res.status(204).send();
-
-    } catch(err) {
-        res.status(400).json({erro: "ID inválido!"});
-    }
+    await User.findByIdAndDelete(req.params.id);
+    res.status(204).send();
 }
 module.exports = {createUser, getUsers, getById, updateUser, deleteUser};

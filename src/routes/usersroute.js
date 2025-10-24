@@ -5,7 +5,7 @@ const userValidate = require('../middleware/userValidate.js');
 
 const authMiddleware = require('../middleware/authMiddleware.js');
 
-router.get("/", authMiddleware, getUsers);
+router.get("/", getUsers);
 router.post("/", userValidate, createUser);
 router.get("/:id", getById);
 router.put("/:id", userValidate, updateUser);

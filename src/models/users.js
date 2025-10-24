@@ -12,4 +12,9 @@ const userSchema = new mongoose.Schema({
 userSchema.plugin(toJSON);
 userSchema.plugin(paginate);
 
+userSchema.methods.isPasswordMatch = async function(password) {
+  const user = this;
+  return bcrypt.compare(password, user.password);
+}
+
 module.exports = mongoose.model('User', userSchema);
