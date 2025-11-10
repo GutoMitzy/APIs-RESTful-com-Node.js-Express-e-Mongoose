@@ -18,8 +18,6 @@ const getUserByEmail = async (email) => {
     return User.findOne({ email });
 }
 
-
-
 /**
  * Query for users
  * @param {Object} filter - Mongo filter

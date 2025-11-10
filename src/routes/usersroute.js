@@ -3,12 +3,11 @@ const router = express.Router();
 const {createUser, getUsers, getById, updateUser, deleteUser} = require('../controllers/usercontroller.js');
 const userValidate = require('../middleware/userValidate.js');
 
-const authMiddleware = require('../middleware/authMiddleware.js');
+const auth = require('../middleware/authMiddleware.js');
 
-router.get("/", getUsers);
-router.post("/", userValidate, createUser);
-router.get("/:id", getById);
-router.put("/:id", userValidate, updateUser);
-router.delete("/:id", deleteUser);
+router.get("/", auth("admin"), getUsers); //Admin
+router.get("/:id", auth("admin"), getById); //Admin
+router.put("/:id", auth("admin"), userValidate, updateUser); //Admin
+router.delete("/:id", auth("admin"), deleteUser); //Admin
 
 module.exports = router;

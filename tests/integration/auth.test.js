@@ -15,7 +15,7 @@ describe("Auth routes", () => {
       newUser = {
         name: faker.name.findName(),
         password: "123456789a",
-        email: faker.internet.email(),
+        email: faker.internet.email().toLowerCase(),
       };
     });
 

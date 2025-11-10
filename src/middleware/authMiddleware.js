@@ -1,24 +1,31 @@
 const jwt = require('jsonwebtoken');
 const {User} = require('../models');
+const passport = require('passport');
+const httpStatus = require('http-status');
+const ApiError = require('../utils/ApiError');
 
-function authMiddleware(req, res, next) {
-    const authHeader = req.headers["authorization"];
-    const token = authHeader && authHeader.split(" ")[1];
-
-    if(!token) {
-        return res.status(401).json({ error: "Acesso negado. Token não fornecido!"});
+const verifyCallback = (req, resolve, reject, requiredRights) => async (err, user, info) => {
+    if(err || info || !user) {
+        return reject(new ApiError(httpStatus.UNAUTHORIZED, 'Necessário Autenticação.'));
     }
 
-    jwt.verify(token, process.env.JWT_SIGNATURE, async (err, user) => {
-        if(err) {
-            return res.status(403).json({ error: "Token inválido!"});
-        }
+    req.user = user;
 
-        const userModel = await User.findById(user.id);
+    if(requiredRights.includes("admin") && user.role != "admin") {
+        return reject(new ApiError(httpStatus.FORBIDDEN, 'Acesso negado.'));
+    }
 
-        req.user = userModel;
-        next();
-    });
+    resolve();
 }
 
-module.exports = authMiddleware;
+const auth = (...requiredRights) => async (req, res, next) => {
+
+    return new Promise((resolve, reject) => {
+        passport.authenticate('jwt', { session: false}, verifyCallback(req, resolve, reject, requiredRights))(req, res, next);
+    })
+        .then(() => next())
+        .catch((err) => next(err));
+
+}
+
+module.exports = auth;
